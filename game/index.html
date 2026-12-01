@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#060814" />
+  <title>LIQUID SORT — SORT. POUR. SOLVE. | AENROX STUDIOS</title>
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <div id="app">
+    <img id="lab-bg-img" src="assets/bg/theme_1.webp" alt="" aria-hidden="true" />
+    <div class="lab-vignette" aria-hidden="true"></div>
+
+    <!-- MAIN MENU SCREEN (Reference Image 1) -->
+    <section id="screen-home" class="screen active">
+      <header class="menu-topbar">
+        <div class="studio-center">
+          <svg class="aenrox-mark" viewBox="0 0 32 28" aria-hidden="true">
+            <path d="M16 2 L30 26 L23 26 L16 13 L9 26 L2 26 Z" fill="#fff" opacity="0.92"/>
+            <path d="M11 19 L21 19 L24 26 L8 26 Z" fill="#00e5ff"/>
+          </svg>
+          <div>
+            <div class="studio-top">AENROX</div>
+            <div class="studio-bot">STUDIOS</div>
+          </div>
+        </div>
+      </header>
+
+      <div class="profile-currency-row">
+        <div class="player-chip" id="btn-menu-profile">
+          <div class="avatar-circle" id="home-avatar">🥷</div>
+          <div class="player-meta">
+            <div class="p-name" id="home-player-name">Shreyash</div>
+            <div class="p-lv" id="home-player-lv">Lv. 28</div>
+            <div class="p-xp-bar"><div class="p-xp-fill" id="home-xp-fill"></div></div>
+          </div>
+        </div>
+
+        <div class="currency-group">
+          <button class="curr-pill" id="btn-coins-shop">
+            <span class="curr-ico coin-ico">🪙</span>
+            <span id="home-coins">12,540</span>
+            <span class="curr-plus">+</span>
+          </button>
+          <button class="curr-pill" id="btn-gems-shop">
+            <span class="curr-ico">💎</span>
+            <span id="home-gems">320</span>
+            <span class="curr-plus">+</span>
+          </button>
+          <button class="circle-icon-btn" id="btn-home-settings" aria-label="Settings">⚙</button>
+        </div>
+      </div>
+
+      <div class="hero-logo-block">
+        <div class="crown-badge">👑</div>
+        <h1 class="liquid-title">Liquid</h1>
+        <div class="sort-subtitle">SORT</div>
+        <div class="sort-tagline">SORT &nbsp;·&nbsp; POUR &nbsp;·&nbsp; SOLVE</div>
+      </div>
+
+      <div class="showcase-wrap">
+        <canvas id="menu-showcase-canvas"></canvas>
+      </div>
+
+      <div class="menu-actions">
+        <button class="play-pill-btn" id="btn-main-play">▶ &nbsp;PLAY</button>
+
+        <div class="shortcut-grid">
+          <button class="tile-btn tile-blue" id="btn-tile-levels">
+            <span class="tile-ico">⊞</span>
+            <span class="tile-lbl">LEVELS</span>
+          </button>
+          <button class="tile-btn tile-mag" id="btn-tile-daily">
+            <span class="tile-badge" id="daily-badge">1</span>
+            <span class="tile-ico">📅</span>
+            <span class="tile-lbl">DAILY<br/>CHALLENGE</span>
+          </button>
+          <button class="tile-btn tile-cyan" id="btn-tile-bottles">
+            <span class="tile-ico">🍾</span>
+            <span class="tile-lbl">BOTTLES</span>
+          </button>
+          <button class="tile-btn tile-indigo" id="btn-tile-themes">
+            <span class="tile-ico">🎨</span>
+            <span class="tile-lbl">THEMES</span>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- GAMEPLAY SCREEN (Reference Image 2) -->
+    <section id="screen-game" class="screen">
+      <header class="game-hud-top">
+        <div class="hud-left">
+          <button class="circle-icon-btn" id="btn-game-back" aria-label="Back">←</button>
+          <div class="mini-logo">
+            <span class="mini-crown">👑</span>
+            <div>
+              <div class="mini-liquid">Liquid</div>
+              <div class="mini-sort">SORT</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="hud-level-center">
+          <div class="hud-level-title" id="game-level-title">LEVEL 1</div>
+          <div class="hud-stars-pill" id="game-stars-pill">
+            <span class="star on">★</span>
+            <span class="star on">★</span>
+            <span class="star">☆</span>
+          </div>
+        </div>
+
+        <div class="hud-right">
+          <button class="circle-icon-btn shop-btn" id="btn-game-shop" aria-label="Shop">
+            🛒<span class="red-dot"></span>
+          </button>
+          <button class="circle-icon-btn" id="btn-game-settings" aria-label="Settings">⚙</button>
+        </div>
+      </header>
+
+      <div class="lab-stage">
+        <canvas id="game-board-canvas"></canvas>
+      </div>
+
+      <footer class="bottom-powerups">
+        <button class="power-btn glow-mag" id="btn-undo">
+          <span class="power-badge" id="badge-undo">5</span>
+          <span class="power-circle">↺</span>
+          <span class="power-lbl">Undo</span>
+        </button>
+        <button class="power-btn glow-cyan" id="btn-restart">
+          <span class="power-circle">⟳</span>
+          <span class="power-lbl">Restart</span>
+        </button>
+        <button class="power-btn glow-purple" id="btn-hint">
+          <span class="power-badge" id="badge-hint">3</span>
+          <span class="power-circle">💡</span>
+          <span class="power-lbl">Hint</span>
+        </button>
+        <button class="power-btn glow-pink" id="btn-add-bottle">
+          <span class="power-badge" id="badge-add">1</span>
+          <span class="power-circle">🧪+</span>
+          <span class="power-lbl">Add Bottle</span>
+        </button>
+      </footer>
+    </section>
+
+    <!-- SUB-SCREENS: LEVELS, BOTTLES, THEMES, ACHIEVEMENTS, LEADERBOARD, PROFILE -->
+    <section id="screen-sub" class="screen">
+      <div class="sub-topbar">
+        <button class="circle-icon-btn" id="btn-sub-back">←</button>
+        <h2 id="sub-title">LEVELS</h2>
+        <div class="curr-pill compact">🪙 <span id="sub-coins">12,540</span></div>
+      </div>
+      <div id="sub-body" class="sub-scroll"></div>
+    </section>
+
+    <!-- BOTTOM NAVIGATION (Visible on Home + Tab Screens) -->
+    <nav id="bottom-nav" class="bottom-nav">
+      <button class="bnav-btn active" data-tab="home">
+        <span class="bnav-ico">⌂</span>
+        <span class="bnav-lbl">HOME</span>
+      </button>
+      <button class="bnav-btn" data-tab="achievements">
+        <span class="bnav-ico">🏆</span>
+        <span class="bnav-lbl">ACHIEVEMENTS</span>
+      </button>
+      <button class="bnav-btn" data-tab="leaderboard">
+        <span class="bnav-ico">📊</span>
+        <span class="bnav-lbl">LEADERBOARD</span>
+      </button>
+      <button class="bnav-btn" data-tab="profile">
+        <span class="bnav-ico">👤</span>
+        <span class="bnav-lbl">PROFILE</span>
+      </button>
+    </nav>
+
+    <!-- MODAL -->
+    <div id="modal-backdrop" class="modal-backdrop hidden">
+      <div id="modal-card" class="modal-card"></div>
+    </div>
+
+    <div id="toast" class="toast hidden"></div>
+  </div>
+  <script src="js/liquidsort.js"></script>
+</body>
+</html>

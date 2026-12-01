@@ -1,0 +1,13 @@
+{
+  "name": "liquidsort",
+  "version": "1.0.0",
+  "description": "LIQUID SORT - Sort. Pour. Solve. | 3D Magical Lab Liquid Puzzle by AENROX STUDIOS",
+  "type": "module",
+  "scripts": {
+    "build": "esbuild src/main.js --bundle --format=iife --minify --outfile=game/js/liquidsort.js",
+    "test": "node tests/test_liquidsort.mjs"
+  },
+  "devDependencies": {
+    "esbuild": "^0.25.0"
+  }
+}
