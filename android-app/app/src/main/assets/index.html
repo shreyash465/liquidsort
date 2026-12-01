@@ -5,6 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <meta name="theme-color" content="#060814" />
   <title>LIQUID SORT — SORT. POUR. SOLVE. | AENROX STUDIOS</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@600;700;800;900&family=Outfit:wght@700;800;900&display=swap" />
   <link rel="stylesheet" href="css/style.css" />
 </head>
 <body>
@@ -17,7 +19,7 @@
       <header class="menu-topbar">
         <div class="studio-center">
           <svg class="aenrox-mark" viewBox="0 0 32 28" aria-hidden="true">
-            <path d="M16 2 L30 26 L23 26 L16 13 L9 26 L2 26 Z" fill="#fff" opacity="0.92"/>
+            <path d="M16 2 L30 26 L23 26 L16 13 L9 26 L2 26 Z" fill="#fff" opacity="0.94"/>
             <path d="M11 19 L21 19 L24 26 L8 26 Z" fill="#00e5ff"/>
           </svg>
           <div>
@@ -29,7 +31,21 @@
 
       <div class="profile-currency-row">
         <div class="player-chip" id="btn-menu-profile">
-          <div class="avatar-circle" id="home-avatar">🥷</div>
+          <div class="avatar-circle" id="home-avatar">
+            <svg viewBox="0 0 36 36" class="avatar-svg" aria-hidden="true">
+              <defs>
+                <radialGradient id="avBg" cx="35%" cy="25%" r="75%">
+                  <stop offset="0%" stop-color="#312456"/><stop offset="100%" stop-color="#0b0d1f"/>
+                </radialGradient>
+              </defs>
+              <circle cx="18" cy="18" r="17" fill="url(#avBg)"/>
+              <path d="M9 32 C9 25, 13 22, 18 22 C23 22, 27 25, 27 32" fill="#18122b"/>
+              <path d="M10 18 C10 11, 13.5 7, 18 7 C22.5 7, 26 11, 26 18 C26 22, 22.5 25, 18 25 C13.5 25, 10 22, 10 18 Z" fill="#14182b"/>
+              <path d="M12 15.5 L24 15.5 L23 19.2 L13 19.2 Z" fill="#e11d48"/>
+              <ellipse cx="15.3" cy="17.3" rx="1.6" ry="0.95" fill="#fef08a"/>
+              <ellipse cx="20.7" cy="17.3" rx="1.6" ry="0.95" fill="#fef08a"/>
+            </svg>
+          </div>
           <div class="player-meta">
             <div class="p-name" id="home-player-name">Shreyash</div>
             <div class="p-lv" id="home-player-lv">Lv. 28</div>
@@ -39,24 +55,62 @@
 
         <div class="currency-group">
           <button class="curr-pill" id="btn-coins-shop">
-            <span class="curr-ico coin-ico">🪙</span>
+            <span class="curr-ico" aria-hidden="true">
+              <svg viewBox="0 0 24 24" class="coin-svg">
+                <defs>
+                  <radialGradient id="coinGrad" cx="35%" cy="30%" r="70%">
+                    <stop offset="0%" stop-color="#fff3a1"/><stop offset="45%" stop-color="#fbbf24"/><stop offset="100%" stop-color="#b45309"/>
+                  </radialGradient>
+                </defs>
+                <circle cx="12" cy="12" r="10" fill="url(#coinGrad)" stroke="#fde68a" stroke-width="1.3"/>
+                <circle cx="12" cy="12" r="7.2" fill="none" stroke="#92400e" stroke-width="1" opacity="0.5"/>
+                <text x="12" y="15.6" text-anchor="middle" font-size="11" font-weight="900" fill="#78350f" font-family="Outfit,sans-serif">$</text>
+              </svg>
+            </span>
             <span id="home-coins">12,540</span>
             <span class="curr-plus">+</span>
           </button>
           <button class="curr-pill" id="btn-gems-shop">
-            <span class="curr-ico">💎</span>
+            <span class="curr-ico" aria-hidden="true">
+              <svg viewBox="0 0 24 24" class="gem-svg">
+                <defs>
+                  <linearGradient id="gemGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                    <stop offset="0%" stop-color="#f5d0fe"/><stop offset="48%" stop-color="#d946ef"/><stop offset="100%" stop-color="#6b21a8"/>
+                  </linearGradient>
+                </defs>
+                <polygon points="7,4 17,4 22,10 12,21 2,10" fill="url(#gemGrad)" stroke="#f0abfc" stroke-width="1.2"/>
+                <polyline points="2,10 22,10" fill="none" stroke="#fae8ff" stroke-width="1" opacity="0.7"/>
+                <polyline points="7,4 9.5,10 12,21 14.5,10 17,4" fill="none" stroke="#fae8ff" stroke-width="0.9" opacity="0.7"/>
+              </svg>
+            </span>
             <span id="home-gems">320</span>
             <span class="curr-plus">+</span>
           </button>
-          <button class="circle-icon-btn" id="btn-home-settings" aria-label="Settings">⚙</button>
+          <button class="circle-icon-btn" id="btn-home-settings" aria-label="Settings">
+            <svg viewBox="0 0 24 24" class="ui-svg" aria-hidden="true">
+              <circle cx="12" cy="12" r="3.2" fill="none" stroke="currentColor" stroke-width="2"/>
+              <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.604.852.997 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </button>
         </div>
       </div>
 
       <div class="hero-logo-block">
-        <div class="crown-badge">👑</div>
+        <div class="crown-badge" aria-hidden="true">
+          <svg viewBox="0 0 64 42" class="crown-svg">
+            <defs>
+              <linearGradient id="crownG" x1="0%" y1="0%" x2="0%" y2="100%">
+                <stop offset="0%" stop-color="#fff3a1"/><stop offset="45%" stop-color="#ffbe26"/><stop offset="100%" stop-color="#d946ef"/>
+              </linearGradient>
+            </defs>
+            <path d="M8 33 L4 12 L19 22 L32 6 L45 22 L60 12 L56 33 Z" fill="url(#crownG)" stroke="#fef08a" stroke-width="1.8" stroke-linejoin="round"/>
+            <rect x="8" y="33" width="48" height="6" rx="3" fill="#ffbe26" stroke="#fef08a" stroke-width="1.2"/>
+            <circle cx="32" cy="23" r="3" fill="#00e5ff"/><circle cx="18" cy="26" r="2.2" fill="#f43f5e"/><circle cx="46" cy="26" r="2.2" fill="#4ade80"/>
+          </svg>
+        </div>
         <h1 class="liquid-title">Liquid</h1>
         <div class="sort-subtitle">SORT</div>
-        <div class="sort-tagline">SORT &nbsp;·&nbsp; POUR &nbsp;·&nbsp; SOLVE</div>
+        <div class="sort-tagline">SORT &nbsp;&middot;&nbsp; POUR &nbsp;&middot;&nbsp; SOLVE</div>
       </div>
 
       <div class="showcase-wrap">
@@ -64,24 +118,57 @@
       </div>
 
       <div class="menu-actions">
-        <button class="play-pill-btn" id="btn-main-play">▶ &nbsp;PLAY</button>
+        <button class="play-pill-btn" id="btn-main-play">
+          <svg viewBox="0 0 24 24" class="play-tri" aria-hidden="true">
+            <path d="M7 4.8 C7 3.8 8.1 3.2 8.9 3.7 L19.6 10.9 C20.4 11.4 20.4 12.6 19.6 13.1 L8.9 20.3 C8.1 20.8 7 20.2 7 19.2 Z" fill="#fff"/>
+          </svg>
+          <span>PLAY</span>
+        </button>
 
         <div class="shortcut-grid">
           <button class="tile-btn tile-blue" id="btn-tile-levels">
-            <span class="tile-ico">⊞</span>
+            <span class="tile-ico" aria-hidden="true">
+              <svg viewBox="0 0 24 24" class="ui-svg">
+                <rect x="3.5" y="3.5" width="7" height="7" rx="1.6" fill="none" stroke="currentColor" stroke-width="2"/>
+                <rect x="13.5" y="3.5" width="7" height="7" rx="1.6" fill="none" stroke="currentColor" stroke-width="2"/>
+                <rect x="3.5" y="13.5" width="7" height="7" rx="1.6" fill="none" stroke="currentColor" stroke-width="2"/>
+                <rect x="13.5" y="13.5" width="7" height="7" rx="1.6" fill="none" stroke="currentColor" stroke-width="2"/>
+              </svg>
+            </span>
             <span class="tile-lbl">LEVELS</span>
           </button>
+
           <button class="tile-btn tile-mag" id="btn-tile-daily">
             <span class="tile-badge" id="daily-badge">1</span>
-            <span class="tile-ico">📅</span>
+            <span class="tile-ico" aria-hidden="true">
+              <svg viewBox="0 0 24 24" class="ui-svg">
+                <rect x="3.5" y="5" width="17" height="15.5" rx="2.5" fill="none" stroke="currentColor" stroke-width="2"/>
+                <line x1="8" y1="3" x2="8" y2="6.8" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+                <line x1="16" y1="3" x2="16" y2="6.8" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+                <line x1="3.5" y1="9.5" x2="20.5" y2="9.5" stroke="currentColor" stroke-width="1.8"/>
+                <polyline points="8.5 14.8 11 17.2 15.8 12.2" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+            </span>
             <span class="tile-lbl">DAILY<br/>CHALLENGE</span>
           </button>
+
           <button class="tile-btn tile-cyan" id="btn-tile-bottles">
-            <span class="tile-ico">🍾</span>
+            <span class="tile-ico" aria-hidden="true">
+              <svg viewBox="0 0 24 24" class="ui-svg">
+                <path d="M9.5 3 H14.5 M10 3 V7.2 L7.6 10.2 C7.2 10.8 7 11.5 7 12.2 V19 C7 20.1 7.9 21 9 21 H15 C16.1 21 17 20.1 17 19 V12.2 C17 11.5 16.8 10.8 16.4 10.2 L14 7.2 V3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                <line x1="8.2" y1="15.2" x2="15.8" y2="15.2" stroke="currentColor" stroke-width="1.6" opacity="0.8"/>
+              </svg>
+            </span>
             <span class="tile-lbl">BOTTLES</span>
           </button>
+
           <button class="tile-btn tile-indigo" id="btn-tile-themes">
-            <span class="tile-ico">🎨</span>
+            <span class="tile-ico" aria-hidden="true">
+              <svg viewBox="0 0 24 24" class="ui-svg">
+                <path d="M12 3 C7 3 3 6.9 3 11.8 C3 15.8 5.9 18.6 9.3 18.6 C10.4 18.6 11.2 19.3 11.2 20.2 C11.2 21.1 11.9 21.6 12.8 21.5 C17.6 20.9 21 16.8 21 11.8 C21 6.9 17 3 12 3 Z" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"/>
+                <circle cx="8" cy="10" r="1.2" fill="currentColor"/><circle cx="11.8" cy="7.6" r="1.2" fill="currentColor"/><circle cx="15.8" cy="9.6" r="1.2" fill="currentColor"/><circle cx="16.2" cy="14" r="1.35" fill="currentColor"/>
+              </svg>
+            </span>
             <span class="tile-lbl">THEMES</span>
           </button>
         </div>
@@ -92,9 +179,15 @@
     <section id="screen-game" class="screen">
       <header class="game-hud-top">
         <div class="hud-left">
-          <button class="circle-icon-btn" id="btn-game-back" aria-label="Back">←</button>
+          <button class="circle-icon-btn" id="btn-game-back" aria-label="Back">
+            <svg viewBox="0 0 24 24" class="ui-svg"><polyline points="15 5 8 12 15 19" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/><line x1="8" y1="12" x2="20" y2="12" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>
+          </button>
           <div class="mini-logo">
-            <span class="mini-crown">👑</span>
+            <span class="mini-crown" aria-hidden="true">
+              <svg viewBox="0 0 40 24" class="mini-crown-svg">
+                <path d="M4 20 L2 7 L11 13 L20 3 L29 13 L38 7 L36 20 Z" fill="#ffbe26" stroke="#fde68a" stroke-width="1.4" stroke-linejoin="round"/>
+              </svg>
+            </span>
             <div>
               <div class="mini-liquid">Liquid</div>
               <div class="mini-sort">SORT</div>
@@ -113,9 +206,18 @@
 
         <div class="hud-right">
           <button class="circle-icon-btn shop-btn" id="btn-game-shop" aria-label="Shop">
-            🛒<span class="red-dot"></span>
+            <svg viewBox="0 0 24 24" class="ui-svg">
+              <circle cx="9" cy="20" r="1.5" fill="currentColor"/><circle cx="17.5" cy="20" r="1.5" fill="currentColor"/>
+              <path d="M3 4 H6 L8.2 15.2 H18.5 L20.5 7.5 H7.2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+            <span class="red-dot"></span>
           </button>
-          <button class="circle-icon-btn" id="btn-game-settings" aria-label="Settings">⚙</button>
+          <button class="circle-icon-btn" id="btn-game-settings" aria-label="Settings">
+            <svg viewBox="0 0 24 24" class="ui-svg">
+              <circle cx="12" cy="12" r="3.2" fill="none" stroke="currentColor" stroke-width="2"/>
+              <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.604.852.997 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </button>
         </div>
       </header>
 
@@ -126,21 +228,38 @@
       <footer class="bottom-powerups">
         <button class="power-btn glow-mag" id="btn-undo">
           <span class="power-badge" id="badge-undo">5</span>
-          <span class="power-circle">↺</span>
+          <span class="power-circle">
+            <svg viewBox="0 0 24 24" class="pow-svg"><path d="M9 14 L4 9 L9 4" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/><path d="M4 9 H14.5 C17.8 9 20 11.2 20 14.5 C20 17.8 17.8 20 14.5 20 H11" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>
+          </span>
           <span class="power-lbl">Undo</span>
         </button>
+
         <button class="power-btn glow-cyan" id="btn-restart">
-          <span class="power-circle">⟳</span>
+          <span class="power-circle">
+            <svg viewBox="0 0 24 24" class="pow-svg"><path d="M21 12 A9 9 0 1 1 18.3 5.7" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round"/><polyline points="21 3.5 21 8.5 16 8.5" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </span>
           <span class="power-lbl">Restart</span>
         </button>
+
         <button class="power-btn glow-purple" id="btn-hint">
           <span class="power-badge" id="badge-hint">3</span>
-          <span class="power-circle">💡</span>
+          <span class="power-circle">
+            <svg viewBox="0 0 24 24" class="pow-svg pow-gold">
+              <path d="M9.5 17.5 H14.5 M10 20 H14 M12 3.5 V2 M5.6 5.6 L4.5 4.5 M18.4 5.6 L19.5 4.5 M3.5 12 H2 M22 12 H20.5" stroke="#fde047" stroke-width="1.9" stroke-linecap="round"/>
+              <path d="M9 14.5 C7.8 13.4 7 11.9 7 10.2 C7 7.4 9.2 5.2 12 5.2 C14.8 5.2 17 7.4 17 10.2 C17 11.9 16.2 13.4 15 14.5 C14.6 14.9 14.4 15.4 14.4 16 H9.6 C9.6 15.4 9.4 14.9 9 14.5 Z" fill="#facc15" fill-opacity="0.28" stroke="#fde047" stroke-width="2" stroke-linejoin="round"/>
+            </svg>
+          </span>
           <span class="power-lbl">Hint</span>
         </button>
+
         <button class="power-btn glow-pink" id="btn-add-bottle">
           <span class="power-badge" id="badge-add">1</span>
-          <span class="power-circle">🧪+</span>
+          <span class="power-circle">
+            <svg viewBox="0 0 24 24" class="pow-svg">
+              <path d="M8.5 4 H12.5 M9 4 V7.4 L7.2 9.8 C6.9 10.3 6.7 10.9 6.7 11.5 V18.2 C6.7 19.2 7.5 20 8.5 20 H12.5 C13.5 20 14.3 19.2 14.3 18.2 V11.5 C14.3 10.9 14.1 10.3 13.8 9.8 L12 7.4 V4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+              <line x1="18" y1="10.5" x2="18" y2="16.5" stroke="currentColor" stroke-width="2.3" stroke-linecap="round"/><line x1="15" y1="13.5" x2="21" y2="13.5" stroke="currentColor" stroke-width="2.3" stroke-linecap="round"/>
+            </svg>
+          </span>
           <span class="power-lbl">Add Bottle</span>
         </button>
       </footer>
@@ -149,9 +268,19 @@
     <!-- SUB-SCREENS: LEVELS, BOTTLES, THEMES, ACHIEVEMENTS, LEADERBOARD, PROFILE -->
     <section id="screen-sub" class="screen">
       <div class="sub-topbar">
-        <button class="circle-icon-btn" id="btn-sub-back">←</button>
+        <button class="circle-icon-btn" id="btn-sub-back" aria-label="Back">
+          <svg viewBox="0 0 24 24" class="ui-svg"><polyline points="15 5 8 12 15 19" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/><line x1="8" y1="12" x2="20" y2="12" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>
+        </button>
         <h2 id="sub-title">LEVELS</h2>
-        <div class="curr-pill compact">🪙 <span id="sub-coins">12,540</span></div>
+        <div class="curr-pill compact">
+          <span class="curr-ico" aria-hidden="true">
+            <svg viewBox="0 0 24 24" class="coin-svg">
+              <circle cx="12" cy="12" r="10" fill="url(#coinGrad)" stroke="#fde68a" stroke-width="1.3"/>
+              <text x="12" y="15.6" text-anchor="middle" font-size="11" font-weight="900" fill="#78350f" font-family="Outfit,sans-serif">$</text>
+            </svg>
+          </span>
+          <span id="sub-coins">12,540</span>
+        </div>
       </div>
       <div id="sub-body" class="sub-scroll"></div>
     </section>
@@ -159,19 +288,39 @@
     <!-- BOTTOM NAVIGATION (Visible on Home + Tab Screens) -->
     <nav id="bottom-nav" class="bottom-nav">
       <button class="bnav-btn active" data-tab="home">
-        <span class="bnav-ico">⌂</span>
+        <span class="bnav-ico" aria-hidden="true">
+          <svg viewBox="0 0 24 24" class="nav-svg">
+            <path d="M3.5 10.8 L12 3.5 L20.5 10.8 V19.5 C20.5 20.3 19.8 21 19 21 H14.6 V15.2 H9.4 V21 H5 C4.2 21 3.5 20.3 3.5 19.5 Z" fill="currentColor"/>
+          </svg>
+        </span>
         <span class="bnav-lbl">HOME</span>
       </button>
       <button class="bnav-btn" data-tab="achievements">
-        <span class="bnav-ico">🏆</span>
+        <span class="bnav-ico" aria-hidden="true">
+          <svg viewBox="0 0 24 24" class="nav-svg">
+            <path d="M7 4 H17 V10 C17 12.8 14.8 15 12 15 C9.2 15 7 12.8 7 10 Z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>
+            <path d="M7 6 H4.2 C4.2 9.5 5.4 11 7 11 M17 6 H19.8 C19.8 9.5 18.6 11 17 11 M12 15 V19 M8.5 20 H15.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </span>
         <span class="bnav-lbl">ACHIEVEMENTS</span>
       </button>
       <button class="bnav-btn" data-tab="leaderboard">
-        <span class="bnav-ico">📊</span>
+        <span class="bnav-ico" aria-hidden="true">
+          <svg viewBox="0 0 24 24" class="nav-svg">
+            <rect x="4" y="13" width="4" height="7.5" rx="1" fill="none" stroke="currentColor" stroke-width="1.9"/>
+            <rect x="10" y="7" width="4" height="13.5" rx="1" fill="none" stroke="currentColor" stroke-width="1.9"/>
+            <rect x="16" y="4" width="4" height="16.5" rx="1" fill="none" stroke="currentColor" stroke-width="1.9"/>
+          </svg>
+        </span>
         <span class="bnav-lbl">LEADERBOARD</span>
       </button>
       <button class="bnav-btn" data-tab="profile">
-        <span class="bnav-ico">👤</span>
+        <span class="bnav-ico" aria-hidden="true">
+          <svg viewBox="0 0 24 24" class="nav-svg">
+            <circle cx="12" cy="8.2" r="3.6" fill="none" stroke="currentColor" stroke-width="2"/>
+            <path d="M5 20 C5 16.4 8 14.2 12 14.2 C16 14.2 19 16.4 19 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+          </svg>
+        </span>
         <span class="bnav-lbl">PROFILE</span>
       </button>
     </nav>

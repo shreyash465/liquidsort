@@ -417,11 +417,42 @@ function checkAchievements() {
   });
 }
 
+// --- Vector Icon Helpers (zero emojis) ---
+const ICONS = {
+  coin: '<svg viewBox="0 0 24 24" class="inline-svg"><circle cx="12" cy="12" r="10" fill="#fbbf24" stroke="#fde68a" stroke-width="1.4"/><text x="12" y="15.8" text-anchor="middle" font-size="11" font-weight="900" fill="#78350f">$</text></svg>',
+  gem: '<svg viewBox="0 0 24 24" class="inline-svg"><polygon points="7,4 17,4 22,10 12,21 2,10" fill="#d946ef" stroke="#f0abfc" stroke-width="1.3"/></svg>',
+  trophy: '<svg viewBox="0 0 24 24" class="inline-svg lg"><path d="M7 4 H17 V10 C17 12.8 14.8 15 12 15 C9.2 15 7 12.8 7 10 Z M12 15 V19 M8.5 20 H15.5" fill="none" stroke="#ffbe26" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+  lock: '<svg viewBox="0 0 24 24" class="inline-svg lg"><rect x="5" y="11" width="14" height="9" rx="2" fill="none" stroke="#94a3b8" stroke-width="2"/><path d="M8 11 V7.5 C8 5.3 9.8 3.5 12 3.5 C14.2 3.5 16 5.3 16 7.5 V11" fill="none" stroke="#94a3b8" stroke-width="2"/></svg>',
+  calendar: '<svg viewBox="0 0 24 24" class="inline-svg xl"><rect x="3.5" y="5" width="17" height="15.5" rx="2.5" fill="none" stroke="#00e5ff" stroke-width="2"/><line x1="8" y1="3" x2="8" y2="6.8" stroke="#00e5ff" stroke-width="2" stroke-linecap="round"/><line x1="16" y1="3" x2="16" y2="6.8" stroke="#00e5ff" stroke-width="2" stroke-linecap="round"/><polyline points="8.5 14.8 11 17.2 15.8 12.2" fill="none" stroke="#f0abfc" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+  bottle: '<svg viewBox="0 0 24 24" class="inline-svg lg"><path d="M9.5 3 H14.5 M10 3 V7.2 L7.6 10.2 C7.2 10.8 7 11.5 7 12.2 V19 C7 20.1 7.9 21 9 21 H15 C16.1 21 17 20.1 17 19 V12.2 C17 11.5 16.8 10.8 16.4 10.2 L14 7.2 V3" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+  theme: '<svg viewBox="0 0 24 24" class="inline-svg lg"><path d="M12 3 C7 3 3 6.9 3 11.8 C3 15.8 5.9 18.6 9.3 18.6 C10.4 18.6 11.2 19.3 11.2 20.2 C11.2 21.1 11.9 21.6 12.8 21.5 C17.6 20.9 21 16.8 21 11.8 C21 6.9 17 3 12 3 Z" fill="none" stroke="#fff" stroke-width="2"/><circle cx="8.5" cy="10" r="1.2" fill="#fff"/><circle cx="13.5" cy="8.2" r="1.2" fill="#fff"/><circle cx="16" cy="13" r="1.2" fill="#fff"/></svg>',
+  undo: '<svg viewBox="0 0 24 24" class="inline-svg"><path d="M9 14 L4 9 L9 4 M4 9 H14.5 C17.8 9 20 11.2 20 14.5 C20 17.8 17.8 20 14.5 20 H11" fill="none" stroke="#e879f9" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+  hint: '<svg viewBox="0 0 24 24" class="inline-svg"><path d="M9 14.5 C7.8 13.4 7 11.9 7 10.2 C7 7.4 9.2 5.2 12 5.2 C14.8 5.2 17 7.4 17 10.2 C17 11.9 16.2 13.4 15 14.5 L14.4 16 H9.6 Z M10 19 H14" fill="none" stroke="#fde047" stroke-width="2" stroke-linejoin="round"/></svg>',
+  play: '<svg viewBox="0 0 24 24" class="inline-svg"><path d="M7 4.8 L19.6 12 L7 19.2 Z" fill="#fff"/></svg>',
+  restart: '<svg viewBox="0 0 24 24" class="inline-svg"><path d="M21 12 A9 9 0 1 1 18.3 5.7 M21 3.5 V8.5 H16" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+  home: '<svg viewBox="0 0 24 24" class="inline-svg"><path d="M4 11 L12 4 L20 11 V20 H14.5 V15 H9.5 V20 H4 Z" fill="#fff"/></svg>'
+};
+
+function renderAvatarSvg(av) {
+  const accent = av?.accent || '#ff4081';
+  const glyph = {
+    1: `<path d="M12 15.5 L24 15.5 L23 19.2 L13 19.2 Z" fill="${accent}"/><ellipse cx="15.3" cy="17.3" rx="1.6" ry="0.95" fill="#fef08a"/><ellipse cx="20.7" cy="17.3" rx="1.6" ry="0.95" fill="#fef08a"/>`,
+    2: `<path d="M18 9 C14 15 12.5 18.5 12.5 21 C12.5 24 15 26.5 18 26.5 C21 26.5 23.5 24 23.5 21 C23.5 18.5 22 15 18 9 Z" fill="${accent}"/>`,
+    3: `<polygon points="19.5,8 12.5,19 17.5,19 16,27 23.5,16 18.5,16" fill="${accent}"/>`,
+    4: `<polygon points="18,8 25,15 18,26 11,15" fill="${accent}" stroke="#fff" stroke-width="1"/>`,
+    5: `<path d="M12 24 C12 15 17 10 25 10 C25 18 20 24 12 24 Z" fill="${accent}"/>`,
+    6: `<path d="M18 8 C21 13 24 16 24 20.5 C24 24 21.3 26.5 18 26.5 C14.7 26.5 12 24 12 20.5 C12 16 15 13 18 8 Z" fill="${accent}"/>`,
+    7: `<path d="M21 9 A8.5 8.5 0 1 0 26 23 A6.8 6.8 0 1 1 21 9 Z" fill="${accent}"/>`,
+    8: `<polygon points="18,8 20.6,14 27,14.6 22,18.8 23.6,25.2 18,21.8 12.4,25.2 14,18.8 9,14.6 15.4,14" fill="${accent}"/>`
+  }[av?.id || 1] || `<path d="M12 15.5 L24 15.5 L23 19.2 L13 19.2 Z" fill="${accent}"/>`;
+  return `<svg viewBox="0 0 36 36" class="avatar-svg" aria-hidden="true"><circle cx="18" cy="18" r="17" fill="#13122c"/><path d="M9 32 C9 25 13 22 18 22 C23 22 27 25 27 32" fill="#1d183b"/><circle cx="18" cy="16.5" r="7.5" fill="#0d1124" stroke="${accent}" stroke-opacity="0.55" stroke-width="1"/>${glyph}</svg>`;
+}
+
 // --- UI Updates ---
 function updateHomeUI() {
   const p = state.save.data.profile;
   const av = AVATARS.find(a => a.id === p.avatarId) || AVATARS[0];
-  DOM.home.avatar.textContent = av.emoji;
+  DOM.home.avatar.innerHTML = renderAvatarSvg(av);
   DOM.home.name.textContent = p.name;
   DOM.home.lv.textContent = `Lv. ${p.level}`;
 
@@ -575,16 +606,16 @@ function renderDailyTab(container) {
   const dailyLevel = getDailyLevel(today);
 
   container.innerHTML = `
-    <div class="glass-card" style="text-align:center;display:flex;flex-direction:column;gap:10px;padding:18px;">
-      <div style="font-size:28px;">📅</div>
+    <div class="glass-card" style="text-align:center;display:flex;flex-direction:column;gap:12px;padding:20px;align-items:center;">
+      <div>${ICONS.calendar}</div>
       <h3 style="color:#7af3ff;font-size:18px;">Daily Challenge — ${today}</h3>
-      <p style="font-size:13px;color:#cbd5e1;">Colors: ${dailyLevel.colorCount} • Par Moves: ${dailyLevel.parMoves}</p>
-      <p style="font-size:13px;color:#ffd54f;font-weight:800;">Reward: ${dailyLevel.rewardCoins} 🪙 + ${dailyLevel.rewardGems} 💎 • Streak: ${dailyState.streak}d</p>
+      <p style="font-size:13px;color:#cbd5e1;">Colors: ${dailyLevel.colorCount} &bull; Par Moves: ${dailyLevel.parMoves}</p>
+      <p style="font-size:13px;color:#ffd54f;font-weight:800;display:flex;align-items:center;gap:6px;">Reward: ${dailyLevel.rewardCoins} ${ICONS.coin} + ${dailyLevel.rewardGems} ${ICONS.gem} &bull; Streak: ${dailyState.streak}d</p>
       ${!dailyState.completed
-        ? `<button class="modal-btn" id="btn-play-daily">▶ PLAY DAILY PUZZLE</button>`
+        ? `<button class="modal-btn" id="btn-play-daily">${ICONS.play} PLAY DAILY PUZZLE</button>`
         : (!dailyState.claimed
-          ? `<button class="modal-btn" id="btn-claim-daily">🎁 CLAIM REWARD</button>`
-          : `<div style="color:#4ade80;font-weight:900;">✓ COMPLETED TODAY! Come back tomorrow.</div>`)
+          ? `<button class="modal-btn" id="btn-claim-daily">CLAIM REWARD</button>`
+          : `<div style="color:#4ade80;font-weight:900;">COMPLETED TODAY! Come back tomorrow.</div>`)
       }
     </div>
   `;
@@ -617,14 +648,14 @@ function renderShopTab(container, items, type) {
     const badgeColor = item.rimTint || item.ambientTint || '#8c1eff';
     card.innerHTML = `
       <div style="display:flex;align-items:center;gap:10px;">
-        <div style="width:42px;height:42px;border-radius:10px;background:${badgeColor};display:flex;align-items:center;justify-content:center;font-size:20px;border:1px solid rgba(255,255,255,0.3);">${type === 'skin' ? '🧪' : '🏛️'}</div>
+        <div style="width:44px;height:44px;border-radius:12px;background:${badgeColor};display:flex;align-items:center;justify-content:center;border:1px solid rgba(255,255,255,0.35);box-shadow:inset 0 2px 4px rgba(255,255,255,0.35);">${type === 'skin' ? ICONS.bottle : ICONS.theme}</div>
         <div>
           <div style="font-weight:800;font-size:14px;">${item.name}</div>
           <div style="font-size:11px;color:#9eb0da;">${item.description || item.silhouette?.toUpperCase() || ''}</div>
         </div>
       </div>
-      <button class="modal-btn ${isActive ? 'sec' : ''}" style="width:auto;padding:8px 14px;font-size:12px;">
-        ${isActive ? 'Equipped' : (isUnlocked ? 'Equip' : `🪙 ${item.cost}`)}
+      <button class="modal-btn ${isActive ? 'sec' : ''}" style="width:auto;padding:8px 14px;font-size:12px;display:inline-flex;align-items:center;gap:5px;">
+        ${isActive ? 'Equipped' : (isUnlocked ? 'Equip' : `${ICONS.coin} ${item.cost}`)}
       </button>
     `;
 
@@ -661,14 +692,14 @@ function renderAchievementsTab(container) {
     card.style.cssText = 'display:flex;align-items:center;justify-content:space-between;gap:10px;';
     card.innerHTML = `
       <div style="display:flex;align-items:center;gap:10px;">
-        <div style="font-size:24px;">${isUnlocked ? '🏆' : '🔒'}</div>
+        <div style="width:38px;height:38px;border-radius:10px;background:rgba(255,255,255,0.06);display:flex;align-items:center;justify-content:center;">${isUnlocked ? ICONS.trophy : ICONS.lock}</div>
         <div>
           <div style="font-weight:800;font-size:14px;color:${isUnlocked ? '#ffd54f' : '#eef2ff'}">${ach.title}</div>
           <div style="font-size:11px;color:#9eb0da;">${ach.description}</div>
         </div>
       </div>
-      <div style="font-size:11px;font-weight:800;color:${isUnlocked ? '#4ade80' : '#7af3ff'};">
-        ${isUnlocked ? 'UNLOCKED' : `+${ach.rewardCoins} 🪙`}
+      <div style="font-size:11px;font-weight:800;display:inline-flex;align-items:center;gap:4px;color:${isUnlocked ? '#4ade80' : '#7af3ff'};">
+        ${isUnlocked ? 'UNLOCKED' : `+${ach.rewardCoins} ${ICONS.coin}`}
       </div>
     `;
     container.appendChild(card);
@@ -714,13 +745,13 @@ function renderProfileTab(container) {
   const av = AVATARS.find(a => a.id === p.avatarId) || AVATARS[0];
   container.innerHTML = `
     <div class="glass-card" style="display:flex;flex-direction:column;gap:12px;align-items:center;">
-      <div style="width:64px;height:64px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:34px;background:linear-gradient(135deg,#00e5ff,#d500f9);">${av.emoji}</div>
+      <div style="width:68px;height:68px;border-radius:50%;overflow:hidden;border:2px solid #d500f9;box-shadow:0 0 18px rgba(213,0,249,0.5);">${renderAvatarSvg(av)}</div>
       <div style="display:flex;gap:8px;width:100%;">
         <input type="text" id="profile-name" value="${p.name}" maxlength="14" style="flex:1;padding:9px 12px;border-radius:10px;border:1px solid rgba(255,255,255,0.25);background:rgba(6,10,28,0.9);color:#fff;font-weight:700;" />
         <button class="modal-btn" id="btn-save-name" style="width:auto;padding:8px 14px;">Save</button>
       </div>
       <div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:center;">
-        ${AVATARS.map(a => `<button class="modal-btn ${a.id === p.avatarId ? '' : 'sec'} avatar-option" data-id="${a.id}" style="width:42px;height:42px;padding:0;font-size:20px;">${a.emoji}</button>`).join('')}
+        ${AVATARS.map(a => `<button class="modal-btn ${a.id === p.avatarId ? '' : 'sec'} avatar-option" data-id="${a.id}" style="width:44px;height:44px;padding:3px;border-radius:50%;">${renderAvatarSvg(a)}</button>`).join('')}
       </div>
     </div>
     <div class="glass-card" style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;text-align:center;">
@@ -754,26 +785,32 @@ function renderProfileTab(container) {
 function renderPowerupShop(container) {
   const inv = state.save.data.inventory;
   const items = [
-    { key: 'undo', label: '↺ Undo Pack (+1)', count: inv.undo, cost: 50 },
-    { key: 'hint', label: '💡 Hint Pack (+1)', count: inv.hint, cost: 80 },
-    { key: 'addBottle', label: '🧪 Extra Bottle (+1)', count: inv.addBottle, cost: 120 }
+    { key: 'undo', ico: ICONS.undo, label: 'Undo Pack (+1)', count: inv.undo, cost: 50 },
+    { key: 'hint', ico: ICONS.hint, label: 'Hint Pack (+1)', count: inv.hint, cost: 80 },
+    { key: 'addBottle', ico: ICONS.bottle, label: 'Extra Bottle (+1)', count: inv.addBottle, cost: 120 }
   ];
 
   container.innerHTML = items.map(it => `
     <div class="glass-card" style="display:flex;justify-content:space-between;align-items:center;">
-      <div>
-        <div style="font-weight:800;font-size:14px;">${it.label}</div>
-        <div style="font-size:11px;color:#9eb0da;">Owned: ${it.count}</div>
+      <div style="display:flex;align-items:center;gap:10px;">
+        <div style="width:38px;height:38px;border-radius:10px;background:rgba(255,255,255,0.08);display:flex;align-items:center;justify-content:center;">${it.ico}</div>
+        <div>
+          <div style="font-weight:800;font-size:14px;">${it.label}</div>
+          <div style="font-size:11px;color:#9eb0da;">Owned: ${it.count}</div>
+        </div>
       </div>
-      <button class="modal-btn" data-key="${it.key}" data-cost="${it.cost}" style="width:auto;padding:8px 14px;font-size:12px;">🪙 ${it.cost}</button>
+      <button class="modal-btn" data-key="${it.key}" data-cost="${it.cost}" style="width:auto;padding:8px 14px;font-size:12px;display:inline-flex;align-items:center;gap:5px;">${ICONS.coin} ${it.cost}</button>
     </div>
   `).join('') + `
     <div class="glass-card" style="display:flex;justify-content:space-between;align-items:center;">
-      <div>
-        <div style="font-weight:800;font-size:14px;">🪙 +500 Coins Pack</div>
-        <div style="font-size:11px;color:#9eb0da;">Exchange Gems</div>
+      <div style="display:flex;align-items:center;gap:10px;">
+        <div style="width:38px;height:38px;border-radius:10px;background:rgba(255,255,255,0.08);display:flex;align-items:center;justify-content:center;">${ICONS.coin}</div>
+        <div>
+          <div style="font-weight:800;font-size:14px;">+500 Coins Pack</div>
+          <div style="font-size:11px;color:#9eb0da;">Exchange Gems</div>
+        </div>
       </div>
-      <button class="modal-btn" id="btn-gem-exchange" style="width:auto;padding:8px 14px;font-size:12px;">💎 25</button>
+      <button class="modal-btn" id="btn-gem-exchange" style="width:auto;padding:8px 14px;font-size:12px;display:inline-flex;align-items:center;gap:5px;">${ICONS.gem} 25</button>
     </div>
   `;
 
@@ -850,10 +887,10 @@ function showWinModal(stars, coins) {
   DOM.modal.card.innerHTML = `
     <h2 style="text-align:center;color:#7af3ff;">${state.dailyConfig ? 'Daily Complete!' : `Level ${state.levelConfig.level} Cleared!`}</h2>
     <div style="text-align:center;font-size:32px;color:#ffbe26;">${'★'.repeat(stars)}${'☆'.repeat(3 - stars)}</div>
-    <div style="text-align:center;font-size:14px;color:#cbd5e1;">Moves: ${state.engine.moves} • Reward: +${coins} 🪙</div>
-    <button class="modal-btn" id="modal-next">${state.dailyConfig ? 'Back to Home' : '▶ Next Level'}</button>
-    <button class="modal-btn sec" id="modal-replay">⟳ Replay</button>
-    <button class="modal-btn sec" id="modal-home">⌂ Home</button>
+    <div style="text-align:center;font-size:14px;color:#cbd5e1;display:flex;align-items:center;justify-content:center;gap:6px;">Moves: ${state.engine.moves} &bull; Reward: +${coins} ${ICONS.coin}</div>
+    <button class="modal-btn" id="modal-next" style="display:inline-flex;align-items:center;justify-content:center;gap:8px;">${state.dailyConfig ? 'Back to Home' : `${ICONS.play} Next Level`}</button>
+    <button class="modal-btn sec" id="modal-replay" style="display:inline-flex;align-items:center;justify-content:center;gap:8px;">${ICONS.restart} Replay</button>
+    <button class="modal-btn sec" id="modal-home" style="display:inline-flex;align-items:center;justify-content:center;gap:8px;">${ICONS.home} Home</button>
   `;
   DOM.modal.backdrop.classList.remove('hidden');
 
