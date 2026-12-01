@@ -290,7 +290,7 @@ export class LiquidSortRenderer {
     return createBottlePath(cx, bottomY, w, h, getSkinId(skin));
   }
 
-  drawWoodenShelf(ctx, shelf, glowEntries = []) {
+  drawWoodenShelf(ctx, shelf, glowEntries = [], theme = null) {
     const { x, y, w, h } = shelf;
     const rad = Math.min(8, h * 0.55);
 
@@ -305,7 +305,7 @@ export class LiquidSortRenderer {
     ctx.fill();
     ctx.restore();
 
-    // Rich walnut beveled slab
+    // Rich walnut beveled slab (with subtle theme tint wash when unlocked)
     const grad = ctx.createLinearGradient(x, y - 3, x, y + h);
     grad.addColorStop(0, '#784c2b');
     grad.addColorStop(0.28, '#58341b');
@@ -316,10 +316,20 @@ export class LiquidSortRenderer {
     ctx.roundRect(x, y, w, h, rad);
     ctx.fill();
 
+    if (theme && theme.id !== 1 && theme.ambientTint) {
+      ctx.save();
+      ctx.globalAlpha = 0.28;
+      ctx.fillStyle = theme.ambientTint;
+      ctx.beginPath();
+      ctx.roundRect(x, y, w, h, rad);
+      ctx.fill();
+      ctx.restore();
+    }
+
     // Crisp warm top lip highlight + bevel border
-    ctx.fillStyle = 'rgba(255, 215, 165, 0.22)';
+    ctx.fillStyle = 'rgba(255, 215, 165, 0.24)';
     ctx.fillRect(x + 4, y + 1, Math.max(0, w - 8), 2);
-    ctx.strokeStyle = 'rgba(255, 200, 140, 0.16)';
+    ctx.strokeStyle = theme && theme.id !== 1 && theme.ambientTint ? theme.ambientTint + '88' : 'rgba(255, 200, 140, 0.16)';
     ctx.lineWidth = 1;
     ctx.beginPath();
     ctx.roundRect(x, y, w, h, rad);
@@ -587,7 +597,7 @@ export class LiquidSortRenderer {
     ctx.restore();
   }
 
-  renderMenuShowcase(ctx, width, height, timeSec, skin = 'classic') {
+  renderMenuShowcase(ctx, width, height, timeSec, skin = 'classic', theme = null) {
     ctx.clearRect(0, 0, width, height);
 
     const bottleW = Math.min(width * 0.145, height * 0.24);
@@ -609,7 +619,7 @@ export class LiquidSortRenderer {
       cx: startX + i * (bottleW + gap) + bottleW / 2,
       color: getColorSpec(b.layers[0])
     }));
-    this.drawWoodenShelf(ctx, { x: startX - 24, y: shelfY, w: shelfTotalW + 48, h: 16, row: 0 }, glows);
+    this.drawWoodenShelf(ctx, { x: startX - 24, y: shelfY, w: shelfTotalW + 48, h: 16, row: 0 }, glows, theme);
 
     showcaseBottles.forEach((b, i) => {
       const cx = startX + i * (bottleW + gap) + bottleW / 2;
@@ -667,6 +677,7 @@ export class LiquidSortRenderer {
     const {
       bottles = [],
       skin = 'classic',
+      theme = null,
       selectedIdx = -1,
       hintMove = null,
       pourAnim = null,
@@ -686,7 +697,7 @@ export class LiquidSortRenderer {
           cx: b.x + b.w / 2,
           color: getColorSpec(bottles[b.index].layers[0])
         }));
-      this.drawWoodenShelf(ctx, shelf, glows);
+      this.drawWoodenShelf(ctx, shelf, glows, theme);
     });
 
     // Compute smooth pour state overrides

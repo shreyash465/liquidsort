@@ -1,5 +1,6 @@
 import { LIQUID_COLORS, WORLDS, THEMES, BOTTLE_SKINS, ACHIEVEMENTS, AVATARS, getWorldForLevel } from './core/config.js';
 import { SaveManager, LeaderboardAdapter } from './core/save.js';
+import { AenroxCloudClient, getAlchemistRank } from './core/cloud.js';
 import { BottleState, LiquidSortEngine } from './game/sortEngine.js';
 import { getLevel, getDailyLevel } from './game/levels.js';
 import AudioEngine from './audio/audio.js';
@@ -11,7 +12,10 @@ const state = {
   prevScreen: 'home',
   subTab: 'levels',
   selectedWorldId: 1,
+  lbCategory: 'levels_cleared',
+  activeThemeObj: THEMES[0],
   save: null,
+  cloud: null,
   engine: null,
   levelConfig: null,
   dailyConfig: null,
@@ -100,6 +104,7 @@ async function init() {
   state.audio.init();
   state.save = new SaveManager(localStorage);
   state.save.load();
+  state.cloud = new AenroxCloudClient(localStorage);
   state.audio.applySettings(state.save.data.settings);
   state.leaderboard = new LeaderboardAdapter();
   state.renderer = new LiquidSortRenderer();
@@ -182,7 +187,7 @@ function renderHomeShowcase() {
   if (!w || !h) return;
   const ctx = DOM.home.showcase.getContext('2d');
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-  state.renderer.renderMenuShowcase(ctx, w, h, state.timeSec, state.save.data.profile.activeSkin);
+  state.renderer.renderMenuShowcase(ctx, w, h, state.timeSec, state.save.data.profile.activeSkin, state.activeThemeObj);
 }
 
 function updateGameLogic(now, dt) {
@@ -224,6 +229,7 @@ function renderGameBoard() {
   state.renderer.renderBoard(ctx, w, h, {
     bottles: state.engine.bottles,
     skin: state.save.data.profile.activeSkin,
+    theme: state.activeThemeObj,
     selectedIdx: state.selectedBottle === null ? -1 : state.selectedBottle,
     hintMove: state.hintMove,
     pourAnim: state.pourAnim,
@@ -387,6 +393,9 @@ function handleWin(stars) {
   state.save.data.profile.coins += coins;
   checkAchievements();
   state.save.save();
+  if (state.cloud?.isSignedIn()) {
+    state.cloud.pushSave(state.save.data).catch(() => {});
+  }
   updateHomeUI();
   showWinModal(stars, coins);
 }
@@ -491,7 +500,14 @@ function updateGameControls() {
 function applyTheme(themeId) {
   const theme = THEMES.find(t => t.id === Number(themeId)) || THEMES[0];
   if (theme) {
-    DOM.bg.src = theme.bgFile;
+    state.activeThemeObj = theme;
+    DOM.bg.src = `${theme.bgFile}?v=2`;
+    const vig = document.querySelector('.lab-vignette');
+    if (vig) {
+      vig.style.background = theme.id === 1
+        ? 'radial-gradient(circle at 50% 42%, rgba(4, 7, 20, 0.14) 0%, rgba(3, 5, 14, 0.45) 100%)'
+        : `radial-gradient(circle at 50% 42%, ${theme.ambientTint}22 0%, rgba(3, 5, 14, 0.56) 100%)`;
+    }
   }
 }
 
@@ -634,27 +650,34 @@ function renderDailyTab(container) {
 }
 
 function renderShopTab(container, items, type) {
+  const activeVal = type === 'skin'
+    ? Number(state.save.data.profile.activeSkin)
+    : Number(state.save.data.profile.activeTheme);
+  const unlockedList = (type === 'skin'
+    ? state.save.data.profile.unlockedSkins
+    : state.save.data.profile.unlockedThemes).map(Number);
+
   items.forEach(item => {
-    const isUnlocked = type === 'skin'
-      ? state.save.data.profile.unlockedSkins.includes(item.id)
-      : state.save.data.profile.unlockedThemes.includes(item.id);
-    const isActive = type === 'skin'
-      ? state.save.data.profile.activeSkin === item.id
-      : state.save.data.profile.activeTheme === item.id;
+    const isUnlocked = unlockedList.includes(item.id);
+    const isActive = activeVal === item.id;
 
     const card = document.createElement('div');
     card.className = 'glass-card';
-    card.style.cssText = 'display:flex;align-items:center;justify-content:space-between;gap:12px;';
+    card.style.cssText = `display:flex;align-items:center;justify-content:space-between;gap:12px;${isActive ? 'border-color:#00e5ff;box-shadow:0 0 18px rgba(0,229,255,0.35);' : ''}`;
     const badgeColor = item.rimTint || item.ambientTint || '#8c1eff';
+    const previewHtml = type === 'theme'
+      ? `<img src="${item.bgFile}?v=2" alt="${item.name}" style="width:48px;height:48px;object-fit:cover;border-radius:12px;border:1.5px solid ${isActive ? '#00e5ff' : 'rgba(255,255,255,0.35)'};flex-shrink:0;" />`
+      : `<div style="width:46px;height:46px;border-radius:12px;background:${badgeColor};display:flex;align-items:center;justify-content:center;border:1.5px solid ${isActive ? '#00e5ff' : 'rgba(255,255,255,0.35)'};box-shadow:inset 0 2px 4px rgba(255,255,255,0.35);flex-shrink:0;">${ICONS.bottle}</div>`;
+
     card.innerHTML = `
-      <div style="display:flex;align-items:center;gap:10px;">
-        <div style="width:44px;height:44px;border-radius:12px;background:${badgeColor};display:flex;align-items:center;justify-content:center;border:1px solid rgba(255,255,255,0.35);box-shadow:inset 0 2px 4px rgba(255,255,255,0.35);">${type === 'skin' ? ICONS.bottle : ICONS.theme}</div>
-        <div>
+      <div style="display:flex;align-items:center;gap:10px;min-width:0;">
+        ${previewHtml}
+        <div style="min-width:0;">
           <div style="font-weight:800;font-size:14px;">${item.name}</div>
           <div style="font-size:11px;color:#9eb0da;">${item.description || item.silhouette?.toUpperCase() || ''}</div>
         </div>
       </div>
-      <button class="modal-btn ${isActive ? 'sec' : ''}" style="width:auto;padding:8px 14px;font-size:12px;display:inline-flex;align-items:center;gap:5px;">
+      <button class="modal-btn ${isActive ? 'sec' : ''}" style="width:auto;padding:8px 14px;font-size:12px;display:inline-flex;align-items:center;gap:5px;flex-shrink:0;">
         ${isActive ? 'Equipped' : (isUnlocked ? 'Equip' : `${ICONS.coin} ${item.cost}`)}
       </button>
     `;
@@ -665,16 +688,21 @@ function renderShopTab(container, items, type) {
         else state.save.data.profile.activeTheme = item.id;
         applyTheme(state.save.data.profile.activeTheme);
         state.save.save();
+        if (state.cloud?.isSignedIn()) state.cloud.pushSave(state.save.data).catch(() => {});
         state.audio.playSelect();
+        showToast(`${type === 'skin' ? 'Bottle' : 'Theme'} Equipped: ${item.name}`);
         renderSubContent(type === 'skin' ? 'bottles' : 'themes');
       } else if (state.save.data.profile.coins >= item.cost) {
-        if (type === 'skin') state.save.unlockSkin(item.id, item.cost);
-        else state.save.unlockTheme(item.id, item.cost);
-        applyTheme(state.save.data.profile.activeTheme);
-        state.audio.playReward();
-        DOM.sub.coins.textContent = Number(state.save.data.profile.coins).toLocaleString();
-        renderSubContent(type === 'skin' ? 'bottles' : 'themes');
-        updateHomeUI();
+        const ok = type === 'skin' ? state.save.unlockSkin(item.id, item.cost) : state.save.unlockTheme(item.id, item.cost);
+        if (ok) {
+          applyTheme(state.save.data.profile.activeTheme);
+          if (state.cloud?.isSignedIn()) state.cloud.pushSave(state.save.data).catch(() => {});
+          state.audio.playReward();
+          DOM.sub.coins.textContent = Number(state.save.data.profile.coins).toLocaleString();
+          showToast(`Unlocked & Equipped: ${item.name}!`);
+          renderSubContent(type === 'skin' ? 'bottles' : 'themes');
+          updateHomeUI();
+        }
       } else {
         state.audio.playInvalid();
         showToast('Not enough coins!');
@@ -706,11 +734,15 @@ function renderAchievementsTab(container) {
   });
 }
 
-function renderLeaderboardTab(container) {
+function renderLeaderboardTab(container, remoteEntries = null) {
+  const cat = state.lbCategory || 'levels_cleared';
   state.leaderboard.entries = [];
   const p = state.save.data.profile;
   const st = state.save.data.stats;
+  const tierInfo = getAlchemistRank(st.levelsCleared || 0, st.totalStars || 0);
+
   const rivals = [
+    ['AENROX_PRIME', 185, 540, 122],
     ['Alchemist Lyra', 142, 405, 88],
     ['Master Kael', 118, 330, 64],
     ['ZephyrLab', 94, 260, 48],
@@ -720,32 +752,164 @@ function renderLeaderboardTab(container) {
     ['ElixirPip', 8, 22, 3],
     [p.name, st.levelsCleared || 0, st.totalStars || 0, st.perfectClears || 0]
   ];
-  rivals.forEach(r => state.leaderboard.addEntry(r[0], r[1], r[2], r[3]));
+  const seen = new Set();
+  rivals.forEach(r => {
+    seen.add(r[0].toLowerCase());
+    state.leaderboard.addEntry(r[0], r[1], r[2], r[3]);
+  });
 
-  const lb = state.leaderboard.getLeaderboard('levels_cleared', 10);
-  const rank = state.leaderboard.getPlayerRank(p.name, 'levels_cleared');
+  if (Array.isArray(remoteEntries)) {
+    remoteEntries.forEach(row => {
+      const uname = String(row.username || '').trim();
+      if (uname && !seen.has(uname.toLowerCase())) {
+        seen.add(uname.toLowerCase());
+        state.leaderboard.addEntry(uname, Number(row.max_level || 1), Number(row.squad_size || row.max_level || 1), Math.floor(Number(row.max_level || 1) / 2));
+      }
+    });
+  }
 
-  let html = `<div class="glass-card" style="text-align:center;font-weight:900;color:#7af3ff;">Your Global Rank: #${rank || '-'} • ${st.levelsCleared} Cleared</div>`;
+  const lb = state.leaderboard.getLeaderboard(cat, 15);
+  const rank = state.leaderboard.getPlayerRank(p.name, cat);
+  const valLabel = entry => {
+    if (cat === 'total_stars') return `${entry.stars} ★`;
+    if (cat === 'perfect') return `${entry.perfect} Perfect`;
+    return `${entry.levelsCleared} Lvs`;
+  };
+
+  container.innerHTML = `
+    <div class="glass-card" style="display:flex;justify-content:space-between;align-items:center;border-color:${tierInfo.color};">
+      <div>
+        <div style="font-size:11px;color:#9eb0da;font-weight:700;">ALCHEMIST RANK</div>
+        <div style="font-size:16px;font-weight:900;color:${tierInfo.color};">${tierInfo.title}</div>
+      </div>
+      <div style="text-align:right;">
+        <div style="font-size:18px;font-weight:900;color:#ffd54f;">#${rank || '-'}</div>
+        <div style="font-size:10px;color:#9eb0da;">GLOBAL POSITION</div>
+      </div>
+    </div>
+    <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:6px;">
+      <button class="modal-btn ${cat === 'levels_cleared' ? '' : 'sec'}" data-lb-cat="levels_cleared" style="padding:8px 4px;font-size:11px;">Levels</button>
+      <button class="modal-btn ${cat === 'total_stars' ? '' : 'sec'}" data-lb-cat="total_stars" style="padding:8px 4px;font-size:11px;">Stars</button>
+      <button class="modal-btn ${cat === 'perfect' ? '' : 'sec'}" data-lb-cat="perfect" style="padding:8px 4px;font-size:11px;">Perfect</button>
+    </div>
+    <div id="lb-rows" style="display:flex;flex-direction:column;gap:8px;"></div>
+  `;
+
+  container.querySelectorAll('[data-lb-cat]').forEach(btn => {
+    btn.onclick = () => {
+      state.audio.playClick();
+      state.lbCategory = btn.dataset.lbCat;
+      renderLeaderboardTab(container, remoteEntries);
+    };
+  });
+
+  const rowsWrap = document.getElementById('lb-rows');
   lb.forEach((entry, idx) => {
     const isMe = entry.name === p.name;
-    html += `
-      <div class="glass-card" style="display:flex;justify-content:space-between;align-items:center;${isMe ? 'border-color:#d500f9;background:rgba(140,30,255,0.22);' : ''}">
-        <span style="font-weight:900;color:#ffd54f;width:34px;">#${idx + 1}</span>
-        <span style="flex:1;font-weight:800;">${entry.name}</span>
-        <span style="font-size:12px;color:#7af3ff;font-weight:800;">${entry.levelsCleared} Lvs • ★${entry.stars}</span>
-      </div>
+    const avObj = isMe ? (AVATARS.find(a => a.id === p.avatarId) || AVATARS[0]) : AVATARS[idx % AVATARS.length];
+    const row = document.createElement('div');
+    row.className = 'glass-card';
+    row.style.cssText = `display:flex;justify-content:space-between;align-items:center;gap:10px;${isMe ? 'border-color:#d500f9;background:rgba(140,30,255,0.24);box-shadow:0 0 16px rgba(213,0,249,0.3);' : ''}`;
+    row.innerHTML = `
+      <span style="font-weight:900;color:${idx < 3 ? '#ffd54f' : '#9eb0da'};width:30px;">#${idx + 1}</span>
+      <div style="width:28px;height:28px;border-radius:50%;overflow:hidden;flex-shrink:0;">${renderAvatarSvg(avObj)}</div>
+      <span style="flex:1;font-weight:800;font-size:13px;">${entry.name}${isMe ? ' (YOU)' : ''}</span>
+      <span style="font-size:12px;color:#7af3ff;font-weight:900;">${valLabel(entry)}</span>
     `;
+    rowsWrap.appendChild(row);
   });
-  container.innerHTML = html;
+
+  if (remoteEntries === null && state.cloud) {
+    state.cloud.fetchGlobalLeaderboard(15).then(remote => {
+      if (state.screen === 'sub' && state.subTab === 'leaderboard' && remote.length > 0) {
+        renderLeaderboardTab(container, remote);
+      }
+    }).catch(() => {});
+  }
+}
+
+function showCloudAuthModal(onSuccess) {
+  DOM.modal.card.innerHTML = `
+    <h2 style="text-align:center;color:#7af3ff;">Aenrox Cloud Save</h2>
+    <p style="font-size:12px;color:#9eb0da;text-align:center;">Sync your 1,000-level campaign, coins, gems, bottle skins &amp; themes across Web and Android.</p>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;">
+      <button class="modal-btn" id="cloud-tab-login" style="padding:8px;font-size:12px;">Sign In</button>
+      <button class="modal-btn sec" id="cloud-tab-reg" style="padding:8px;font-size:12px;">Create Account</button>
+    </div>
+    <input type="text" id="cloud-user" placeholder="Username or Email" style="padding:10px 12px;border-radius:10px;border:1px solid rgba(255,255,255,0.25);background:rgba(6,10,28,0.9);color:#fff;" />
+    <input type="email" id="cloud-email" placeholder="Email (for new account)" class="hidden" style="padding:10px 12px;border-radius:10px;border:1px solid rgba(255,255,255,0.25);background:rgba(6,10,28,0.9);color:#fff;" />
+    <input type="password" id="cloud-pass" placeholder="Password (min 6 chars)" style="padding:10px 12px;border-radius:10px;border:1px solid rgba(255,255,255,0.25);background:rgba(6,10,28,0.9);color:#fff;" />
+    <div id="cloud-err" style="font-size:12px;color:#f87171;text-align:center;min-height:16px;"></div>
+    <button class="modal-btn" id="cloud-submit">Sign In</button>
+    <button class="modal-btn sec" id="cloud-cancel">Cancel</button>
+  `;
+  DOM.modal.backdrop.classList.remove('hidden');
+
+  let mode = 'login';
+  const tLogin = document.getElementById('cloud-tab-login');
+  const tReg = document.getElementById('cloud-tab-reg');
+  const emailEl = document.getElementById('cloud-email');
+  const submitBtn = document.getElementById('cloud-submit');
+  const errEl = document.getElementById('cloud-err');
+
+  tLogin.onclick = () => {
+    mode = 'login';
+    tLogin.classList.remove('sec'); tReg.classList.add('sec');
+    emailEl.classList.add('hidden');
+    submitBtn.textContent = 'Sign In';
+  };
+  tReg.onclick = () => {
+    mode = 'register';
+    tReg.classList.remove('sec'); tLogin.classList.add('sec');
+    emailEl.classList.remove('hidden');
+    submitBtn.textContent = 'Create Account & Sync';
+  };
+  document.getElementById('cloud-cancel').onclick = hideModal;
+
+  submitBtn.onclick = async () => {
+    const userVal = document.getElementById('cloud-user').value.trim();
+    const emailVal = emailEl.value.trim();
+    const passVal = document.getElementById('cloud-pass').value;
+    if (!userVal || passVal.length < 6) {
+      errEl.textContent = 'Enter username and 6+ character password.';
+      return;
+    }
+    submitBtn.disabled = true;
+    submitBtn.textContent = 'Connecting...';
+    errEl.textContent = '';
+    try {
+      if (mode === 'register') {
+        await state.cloud.signup(userVal, emailVal || `${userVal}@aenrox.local`, passVal);
+      } else {
+        await state.cloud.login(userVal, passVal);
+      }
+      await state.cloud.pushSave(state.save.data);
+      hideModal();
+      state.audio.playReward();
+      showToast('Cloud Account Connected & Synced!');
+      if (onSuccess) onSuccess();
+    } catch (err) {
+      errEl.textContent = err.message || 'Authentication failed';
+      submitBtn.disabled = false;
+      submitBtn.textContent = mode === 'register' ? 'Create Account & Sync' : 'Sign In';
+    }
+  };
 }
 
 function renderProfileTab(container) {
   const p = state.save.data.profile;
   const st = state.save.data.stats;
   const av = AVATARS.find(a => a.id === p.avatarId) || AVATARS[0];
+  const tierInfo = getAlchemistRank(st.levelsCleared || 0, st.totalStars || 0);
+  const cloudUser = state.cloud?.getUser();
+  const signedIn = state.cloud?.isSignedIn();
+  const lastSync = state.cloud?.getLastSyncAt();
+  const syncText = lastSync ? `Last synced: ${new Date(lastSync).toLocaleTimeString()}` : 'Connected & Ready';
+
   container.innerHTML = `
     <div class="glass-card" style="display:flex;flex-direction:column;gap:12px;align-items:center;">
       <div style="width:68px;height:68px;border-radius:50%;overflow:hidden;border:2px solid #d500f9;box-shadow:0 0 18px rgba(213,0,249,0.5);">${renderAvatarSvg(av)}</div>
+      <div style="font-size:12px;font-weight:900;color:${tierInfo.color};letter-spacing:1px;">${tierInfo.title.toUpperCase()}</div>
       <div style="display:flex;gap:8px;width:100%;">
         <input type="text" id="profile-name" value="${p.name}" maxlength="14" style="flex:1;padding:9px 12px;border-radius:10px;border:1px solid rgba(255,255,255,0.25);background:rgba(6,10,28,0.9);color:#fff;font-weight:700;" />
         <button class="modal-btn" id="btn-save-name" style="width:auto;padding:8px 14px;">Save</button>
@@ -758,6 +922,24 @@ function renderProfileTab(container) {
       <div><div style="font-size:18px;font-weight:900;color:#7af3ff;">${st.levelsCleared}</div><div style="font-size:10px;color:#9eb0da;">CLEARED</div></div>
       <div><div style="font-size:18px;font-weight:900;color:#ffd54f;">${st.totalStars}</div><div style="font-size:10px;color:#9eb0da;">STARS</div></div>
       <div><div style="font-size:18px;font-weight:900;color:#f0abfc;">${state.save.data.daily.streak}d</div><div style="font-size:10px;color:#9eb0da;">STREAK</div></div>
+    </div>
+    <div class="glass-card" style="display:flex;flex-direction:column;gap:10px;">
+      <div style="font-size:12px;font-weight:900;color:#7af3ff;letter-spacing:1px;">AENROX CLOUD SAVE</div>
+      ${signedIn && cloudUser ? `
+        <div style="font-size:12px;color:#cbd5e1;">Signed in as <strong style="color:#fff;">@${cloudUser.username}</strong> &bull; ${syncText}</div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+          <button class="modal-btn" id="btn-cloud-push" style="padding:9px;font-size:12px;">Upload Sync</button>
+          <button class="modal-btn sec" id="btn-cloud-pull" style="padding:9px;font-size:12px;">Restore Cloud</button>
+        </div>
+        <button class="modal-btn danger" id="btn-cloud-logout" style="padding:8px;font-size:11px;">Sign Out</button>
+      ` : `
+        <div style="font-size:11px;color:#9eb0da;">Sign in with your Aenrox Cloud account to back up progress &amp; sync across devices.</div>
+        <button class="modal-btn" id="btn-cloud-auth" style="padding:10px;font-size:13px;">Sign In / Create Cloud Account</button>
+      `}
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:2px;">
+        <button class="modal-btn sec" id="btn-export-code" style="padding:8px;font-size:11px;">Export Save Code</button>
+        <button class="modal-btn sec" id="btn-import-code" style="padding:8px;font-size:11px;">Import Save Code</button>
+      </div>
     </div>
   `;
 
@@ -780,6 +962,92 @@ function renderProfileTab(container) {
       updateHomeUI();
     };
   });
+
+  const authBtn = document.getElementById('btn-cloud-auth');
+  if (authBtn) authBtn.onclick = () => showCloudAuthModal(() => renderProfileTab(container));
+
+  const pushBtn = document.getElementById('btn-cloud-push');
+  if (pushBtn) pushBtn.onclick = async () => {
+    pushBtn.textContent = 'Syncing...';
+    try {
+      await state.cloud.pushSave(state.save.data);
+      state.audio.playReward();
+      showToast('Cloud Save Synced!');
+      renderProfileTab(container);
+    } catch (e) {
+      showToast(e.message || 'Cloud sync failed');
+      pushBtn.textContent = 'Upload Sync';
+    }
+  };
+
+  const pullBtn = document.getElementById('btn-cloud-pull');
+  if (pullBtn) pullBtn.onclick = async () => {
+    pullBtn.textContent = 'Loading...';
+    try {
+      const remote = await state.cloud.pullSave();
+      if (remote) {
+        state.save.data = remote;
+        state.save._validate();
+        state.save.save();
+        applyTheme(state.save.data.profile.activeTheme);
+        updateHomeUI();
+        state.audio.playReward();
+        showToast('Cloud Progress Restored!');
+        renderProfileTab(container);
+      } else {
+        showToast('No remote cloud save found yet.');
+        pullBtn.textContent = 'Restore Cloud';
+      }
+    } catch (e) {
+      showToast(e.message || 'Restore failed');
+      pullBtn.textContent = 'Restore Cloud';
+    }
+  };
+
+  const logoutBtn = document.getElementById('btn-cloud-logout');
+  if (logoutBtn) logoutBtn.onclick = () => {
+    state.cloud.logout();
+    renderProfileTab(container);
+    showToast('Signed out of Cloud');
+  };
+
+  document.getElementById('btn-export-code').onclick = () => {
+    const code = state.cloud.exportSaveCode(state.save.data);
+    if (navigator.clipboard?.writeText) navigator.clipboard.writeText(code).catch(() => {});
+    DOM.modal.card.innerHTML = `
+      <h3 style="color:#7af3ff;text-align:center;">Offline Backup Save Code</h3>
+      <textarea readonly style="width:100%;height:96px;padding:8px;border-radius:10px;background:#060a1c;color:#fff;font-size:11px;border:1px solid rgba(0,229,255,0.4);">${code}</textarea>
+      <button class="modal-btn" id="exp-ok">Done</button>
+    `;
+    DOM.modal.backdrop.classList.remove('hidden');
+    document.getElementById('exp-ok').onclick = hideModal;
+  };
+
+  document.getElementById('btn-import-code').onclick = () => {
+    DOM.modal.card.innerHTML = `
+      <h3 style="color:#7af3ff;text-align:center;">Restore From Save Code</h3>
+      <textarea id="imp-area" placeholder="Paste LS1:... code here" style="width:100%;height:96px;padding:8px;border-radius:10px;background:#060a1c;color:#fff;font-size:11px;border:1px solid rgba(213,0,249,0.5);"></textarea>
+      <button class="modal-btn" id="imp-go">Restore Progress</button>
+      <button class="modal-btn sec" id="imp-cancel">Cancel</button>
+    `;
+    DOM.modal.backdrop.classList.remove('hidden');
+    document.getElementById('imp-cancel').onclick = hideModal;
+    document.getElementById('imp-go').onclick = () => {
+      try {
+        const imported = state.cloud.importSaveCode(document.getElementById('imp-area').value);
+        state.save.data = imported;
+        state.save._validate();
+        state.save.save();
+        applyTheme(state.save.data.profile.activeTheme);
+        updateHomeUI();
+        hideModal();
+        renderProfileTab(container);
+        showToast('Backup Save Restored!');
+      } catch (e) {
+        showToast(e.message || 'Invalid save code');
+      }
+    };
+  };
 }
 
 function renderPowerupShop(container) {

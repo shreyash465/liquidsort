@@ -91,19 +91,45 @@ export class SaveManager {
     }
   }
 
+  _normalizeSkinId(val) {
+    if (typeof val === 'number' && val >= 1 && val <= BOTTLE_SKINS.length) return val;
+    if (typeof val === 'string') {
+      const bySil = BOTTLE_SKINS.find(s => s.silhouette === val || String(s.id) === val);
+      if (bySil) return bySil.id;
+    }
+    return 1;
+  }
+
+  _normalizeThemeId(val) {
+    if (typeof val === 'number' && val >= 1 && val <= THEMES.length) return val;
+    if (typeof val === 'string') {
+      if (val === 'magical_lab') return 1;
+      const byNum = THEMES.find(t => String(t.id) === val || t.name.toLowerCase() === val.toLowerCase());
+      if (byNum) return byNum.id;
+    }
+    return 1;
+  }
+
   _validate() {
-    // Basic structure validation
     if (!this.data || typeof this.data !== 'object') {
       this.data = createDefaultSave();
       return;
     }
-    // Ensure keys exist
     const defaults = createDefaultSave();
     for (const key of Object.keys(defaults)) {
-      if (!(key in this.data)) {
+      if (!(key in this.data) || !this.data[key] || typeof this.data[key] !== 'object') {
         this.data[key] = defaults[key];
       }
     }
+    const p = this.data.profile;
+    p.activeSkin = this._normalizeSkinId(p.activeSkin);
+    p.activeTheme = this._normalizeThemeId(p.activeTheme);
+    const skins = Array.isArray(p.unlockedSkins) ? p.unlockedSkins.map(v => this._normalizeSkinId(v)) : [];
+    const themes = Array.isArray(p.unlockedThemes) ? p.unlockedThemes.map(v => this._normalizeThemeId(v)) : [];
+    p.unlockedSkins = Array.from(new Set([1, ...skins]));
+    p.unlockedThemes = Array.from(new Set([1, ...themes]));
+    if (!p.unlockedSkins.includes(p.activeSkin)) p.unlockedSkins.push(p.activeSkin);
+    if (!p.unlockedThemes.includes(p.activeTheme)) p.unlockedThemes.push(p.activeTheme);
   }
 
   _recoverBackup() {
@@ -187,15 +213,16 @@ export class SaveManager {
 
   unlockSkin(id, cost) {
     if (!this.data) this.load();
-    if (this.data.profile.unlockedSkins.includes(id)) {
-      this.data.profile.activeSkin = id;
+    const sid = this._normalizeSkinId(id);
+    if (this.data.profile.unlockedSkins.includes(sid)) {
+      this.data.profile.activeSkin = sid;
       this.save();
       return true;
     }
     if (this.data.profile.coins >= cost) {
       this.data.profile.coins -= cost;
-      this.data.profile.unlockedSkins.push(id);
-      this.data.profile.activeSkin = id;
+      this.data.profile.unlockedSkins.push(sid);
+      this.data.profile.activeSkin = sid;
       this.save();
       return true;
     }
@@ -204,15 +231,16 @@ export class SaveManager {
 
   unlockTheme(id, cost) {
     if (!this.data) this.load();
-    if (this.data.profile.unlockedThemes.includes(id)) {
-      this.data.profile.activeTheme = id;
+    const tid = this._normalizeThemeId(id);
+    if (this.data.profile.unlockedThemes.includes(tid)) {
+      this.data.profile.activeTheme = tid;
       this.save();
       return true;
     }
     if (this.data.profile.coins >= cost) {
       this.data.profile.coins -= cost;
-      this.data.profile.unlockedThemes.push(id);
-      this.data.profile.activeTheme = id;
+      this.data.profile.unlockedThemes.push(tid);
+      this.data.profile.activeTheme = tid;
       this.save();
       return true;
     }

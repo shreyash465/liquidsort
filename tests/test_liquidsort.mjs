@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { LIQUID_COLORS, WORLDS, THEMES, BOTTLE_SKINS, ACHIEVEMENTS, getWorldForLevel } from '../src/core/config.js';
 import { SaveManager, LeaderboardAdapter, SAVE_KEY, SAVE_BACKUP_KEY } from '../src/core/save.js';
+import { AenroxCloudClient, getAlchemistRank } from '../src/core/cloud.js';
 import { BottleState, LiquidSortEngine, findHintMove } from '../src/game/sortEngine.js';
 import { getLevel, getDailyLevel } from '../src/game/levels.js';
 import AudioEngine from '../src/audio/audio.js';
@@ -151,10 +152,29 @@ passedSuites++;
   const lb = new LeaderboardAdapter();
   lb.addEntry('Aria', 40, 110, 5);
   lb.addEntry('Shreyash', 65, 180, 12);
-  lb.addEntry('Kael', 10, 28, 1);
-  const top = lb.getLeaderboard('levels_cleared', 3);
-  assert.equal(top[0].name, 'Shreyash');
+  lb.addEntry('Kael', 10, 28, 30);
+  assert.equal(lb.getLeaderboard('levels_cleared', 3)[0].name, 'Shreyash');
+  assert.equal(lb.getLeaderboard('total_stars', 3)[0].name, 'Shreyash');
+  assert.equal(lb.getLeaderboard('perfect', 3)[0].name, 'Kael');
   assert.equal(lb.getPlayerRank('Shreyash', 'levels_cleared'), 1);
+
+  // Legacy string ID migration check (themes/skins)
+  mem.setItem(SAVE_KEY, JSON.stringify({
+    profile: { name: 'Shreyash', activeSkin: 'crystal', unlockedSkins: ['classic', 'crystal'], activeTheme: 'magical_lab', unlockedThemes: ['magical_lab', '2'] }
+  }));
+  const smLegacy = new SaveManager(mem).load();
+  assert.equal(smLegacy.profile.activeSkin, 2);
+  assert.equal(smLegacy.profile.activeTheme, 1);
+  assert.deepEqual(smLegacy.profile.unlockedThemes, [1, 2]);
+
+  // Alchemist rank tiers + Cloud Save offline export/import roundtrip
+  assert.equal(getAlchemistRank(0, 0).title, 'Novice Alchemist');
+  assert.equal(getAlchemistRank(120, 350).title, 'Grand Alchemist');
+  const cloud = new AenroxCloudClient(mem);
+  const code = cloud.exportSaveCode(sm2.data);
+  assert.ok(code.startsWith('LS1:'));
+  const restored = cloud.importSaveCode(code);
+  assert.equal(restored.profile.name, 'Shreyash');
 }
 passedSuites++;
 
