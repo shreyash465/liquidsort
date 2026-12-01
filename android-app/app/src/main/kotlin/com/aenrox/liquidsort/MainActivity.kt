@@ -364,7 +364,7 @@ private fun LiquidSortShell(
           )
           Spacer(modifier = Modifier.height(22.dp))
           Image(
-            painter = painterResource(id = R.drawable.splash_art),
+            painter = painterResource(id = R.drawable.splash_logo),
             contentDescription = "LIQUID SORT",
             contentScale = ContentScale.Crop,
             modifier = Modifier
